@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Phạm Minh Hiếu — Personal Profile & Bilingual CMS Portfolio
 
-## Getting Started
+Trang web hồ sơ cá nhân hiện đại phong cách **Bento Grid & Glassmorphism** xây dựng với **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase + Google Gemini AI**, hỗ trợ song ngữ **Tiếng Việt / English** và chuyển giao diện **Sáng / Tối**.
 
-First, run the development server:
+## Tính năng chính
+
+- **Xác thực 5 cổng (Supabase Auth + Telegram Bridge)**: Email/Mật khẩu, Google OAuth, GitHub OAuth, Số điện thoại (SMS OTP) và Telegram Login Widget (`/api/auth/telegram` xác thực `HMAC-SHA256`).
+- **Hồ sơ chuyên nghiệp**: Giới thiệu, Kỹ năng phân nhóm, Dự án có lọc công nghệ & case study Markdown, Chứng chỉ có lightbox xem minh chứng, Xem trước & Tải CV PDF song ngữ (`/cv`).
+- **Thời gian thực**: Đồng hồ theo giây & Thời tiết trực tiếp Open-Meteo (mặc định **TP. Thái Nguyên**, cho phép tìm thành phố toàn cầu hoặc định vị GPS).
+- **Blog kỹ thuật**: Soạn thảo Markdown, tô màu code, thả tim & bình luận lưu trên Supabase.
+- **Không gian Giải trí (`/entertainment`)**: Trình phát **Spotify Embed**, đồng hồ **Pomodoro**, bộ trộn âm thanh nền đa kênh **Web Audio Ambient Mixer** (mưa, quán cafe, lửa trại, sóng biển), góc Sở thích (Phim, Sách, Game, Ảnh) và Quotes / Fun Facts / Đố vui (Quiz).
+- **Chatbot AI Gemini**: Bong bóng chat nổi trên mọi trang dùng SDK `@google/genai` (`gemini-helium`) nạp dữ liệu trực tiếp từ Supabase.
+- **Liên hệ đa kênh**: Mạng xã hội, số điện thoại, gửi tin nhắn đồng thời qua **EmailJS** và hộp thư **Supabase**.
+- **Admin CMS Dashboard (`/admin`)**: Quản trị toàn bộ dữ liệu song ngữ, upload CV PDF & hình ảnh lên Supabase Storage, duyệt bình luận, đọc tin nhắn liên hệ và cấp quyền Admin (tự động cấp quyền Admin khi đăng ký bằng `phamminhhieu18022004@gmail.com`).
+
+## Chạy ở máy cá nhân
 
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
