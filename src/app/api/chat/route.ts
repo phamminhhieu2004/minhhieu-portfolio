@@ -101,6 +101,7 @@ export async function POST(request: NextRequest) {
     const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
     // If GEMINI_API_KEY is configured, call Gemini Interactions API (gemini-helium)
+    // with resilient fallback when running behind proxies like Netlify AI Gateway
     if (geminiKey) {
       const systemPrompt = `You are the official AI Portfolio Assistant for ${
         s?.owner_name_en || 'Minh Hieu Pham'
@@ -128,28 +129,49 @@ Live Profile Facts from Supabase:
 - Site Routes: /projects (Projects), /cv (Preview & Download CV), /blog (Articles), /entertainment (Spotify + Pomodoro + Ambient Lounge), /#contact (Contact form).`;
 
       const ai = new GoogleGenAI({ apiKey: geminiKey });
-      const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
-        system_instruction: systemPrompt,
-        input: message,
-        ...(previousInteractionId
-          ? { previous_interaction_id: previousInteractionId }
-          : {}),
-      });
 
-      const replyText =
-        interaction.output_text ||
-        (lang === 'vi'
-          ? 'Mình đã ghi nhận câu hỏi của bạn!'
-          : 'Thanks for your question!');
+      try {
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          system_instruction: systemPrompt,
+          input: message,
+          ...(previousInteractionId
+            ? { previous_interaction_id: previousInteractionId }
+            : {}),
+        });
 
-      return NextResponse.json({
-        reply: replyText,
-        interactionId: interaction.id,
-        mode: 'gemini',
-        actions:
-          actions.length > 0 ? actions : inferQuickActions(replyText, lang),
-      });
+        if (interaction.output_text) {
+          return NextResponse.json({
+            reply: interaction.output_text,
+            interactionId: interaction.id,
+            mode: 'gemini',
+            actions:
+              actions.length > 0
+                ? actions
+                : inferQuickActions(interaction.output_text, lang),
+          });
+        }
+      } catch {
+        try {
+          const gen = await ai.models.generateContent({
+            model: 'gemini-helium',
+            contents: message,
+            config: { systemInstruction: systemPrompt },
+          });
+          if (gen.text) {
+            return NextResponse.json({
+              reply: gen.text,
+              mode: 'gemini',
+              actions:
+                actions.length > 0
+                  ? actions
+                  : inferQuickActions(gen.text, lang),
+            });
+          }
+        } catch {
+          // Fall through cleanly to live Supabase knowledge responder below
+        }
+      }
     }
 
     // Smart Live-Supabase Fallback Responder when GEMINI_API_KEY is not yet set
